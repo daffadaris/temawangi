@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temawangi — Temukan parfum sesuai vibe-mu</title>
+<meta name="description" content="Kuis dan panduan parfum: lokal Indonesia, designer, Middle Eastern, dan niche. Temukan wangi yang pas dengan suasana, waktu, dan elemenmu.">
+<style>
+  :root{
+    --bg:#f7f1e8; --paper:#fffaf2; --ink:#2a211b; --muted:#6f6158; --line:#e4d8c7;
+    --amber:#b5652b; --amber-dark:#8a4a1c; --sage:#5d7a63; --plum:#7a4a66; --sky:#3f6f8f;
+    --radius:16px;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
+  a{color:var(--amber-dark)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{position:sticky;top:0;z-index:5;background:rgba(247,241,232,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font:700 22px/1 var(--serif);letter-spacing:.2px;color:var(--ink);text-decoration:none}
+  .logo span{color:var(--amber)}
+  nav a{margin-left:18px;color:var(--ink);text-decoration:none;font-size:15px}
+  nav a:hover{color:var(--amber)}
+  .hero{padding-top:72px;padding-bottom:56px}
+  .hero h1{font:600 clamp(34px,6vw,58px)/1.08 var(--serif);margin:0 0 16px;max-width:15ch}
+  .hero p{font-size:18px;color:var(--muted);max-width:52ch;margin:0 0 28px}
+  .btn{display:inline-block;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:13px 24px;font:600 15px var(--sans);cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--amber-dark)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+  .tag{display:inline-block;font-size:12.5px;font-weight:600;letter-spacing:.3px;padding:4px 11px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted)}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  h2{font:600 clamp(26px,4vw,36px)/1.15 var(--serif);margin:0 0 8px}
+  .lead{color:var(--muted);margin:0 0 28px;max-width:60ch}
+
+  /* Quiz */
+  .quiz{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+  .progress{height:4px;background:var(--line);border-radius:4px;margin-bottom:22px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:var(--amber);transition:width .3s}
+  .q-title{font:600 22px/1.3 var(--serif);margin:0 0 18px}
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  .opt{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font:15px/1.4 var(--sans);color:var(--ink);transition:border-color .15s,transform .15s}
+  .opt:hover{border-color:var(--amber);transform:translateY(-1px)}
+  .opt b{display:block;font-size:16px;margin-bottom:2px}
+  .opt small{color:var(--muted)}
+  .quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:14px}
+  .linkbtn{background:none;border:0;color:var(--muted);cursor:pointer;font:14px var(--sans);text-decoration:underline;padding:0}
+  .results h3{font:600 24px var(--serif);margin:0 0 6px}
+  .results .grid{margin-top:18px}
+
+  /* Catalogue */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 15px;cursor:pointer;font:600 14px var(--sans);color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column}
+  .card .brand{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+  .card h4{font:600 21px/1.2 var(--serif);margin:4px 0 8px}
+  .card .vibe{margin:0 0 12px;font-size:15px}
+  .notes{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  .notes div{margin:2px 0}
+  .notes b{color:var(--ink);font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tier-lokal{background:#f3e3d3;border-color:#e3c7a9;color:var(--amber-dark)}
+  .tier-me{background:#efe0ea;border-color:#dcc0d2;color:var(--plum)}
+  .tier-designer{background:#e1ebf2;border-color:#c3d6e3;color:var(--sky)}
+  .tier-niche{background:#e3ece4;border-color:#c6d8c9;color:var(--sage)}
+  .card .btn{margin-top:auto;align-self:flex-start;padding:10px 18px;font-size:14px}
+  .why{font-size:13.5px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 14px}
+
+  /* Guides */
+  .guides{display:grid;gap:14px}
+  details.guide{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:0 24px}
+  details.guide summary{cursor:pointer;list-style:none;padding:22px 0;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+  details.guide summary::-webkit-details-marker{display:none}
+  details.guide summary h3{font:600 22px/1.25 var(--serif);margin:0}
+  details.guide summary span{color:var(--muted);font-size:14px;white-space:nowrap}
+  details.guide[open] summary span::after{content:" ▲"}
+  details.guide:not([open]) summary span::after{content:" ▼"}
+  .guide-body{padding:0 0 24px;max-width:68ch}
+  .guide-body h4{font:600 18px var(--serif);margin:22px 0 4px}
+  .guide-body p{margin:6px 0}
+  .guide-body ul{padding-left:20px}
+  .pick{background:var(--bg);border-radius:12px;padding:12px 16px;margin:10px 0}
+  .pick b{font-family:var(--serif);font-size:17px}
+
+  footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  footer p{max-width:70ch}
+  @media (max-width:640px){
+    nav a{margin-left:12px;font-size:14px}
+    .hero{padding-top:48px;padding-bottom:40px}
+    .quiz{padding:20px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#">Tema<span>wangi</span></a>
+    <nav>
+      <a href="#kuis">Kuis</a>
+      <a href="#katalog">Katalog</a>
+      <a href="#panduan">Panduan</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Temukan parfum yang pas dengan vibe-mu.</h1>
+    <p>Jawab 4 pertanyaan singkat tentang suasana, waktu, dan elemen favoritmu. Kami pilihkan parfum dari brand lokal Indonesia, designer, Middle Eastern, sampai niche.</p>
+    <a class="btn" href="#kuis">Mulai kuis</a>
+    <a class="btn ghost" href="#panduan" style="margin-left:8px">Baca panduan</a>
+    <div class="tiers">
+      <span class="tag tier-lokal">Lokal Indonesia</span>
+      <span class="tag tier-designer">Designer</span>
+      <span class="tag tier-me">Middle Eastern</span>
+      <span class="tag tier-niche">Niche</span>
+    </div>
+  </div>
+
+  <section id="kuis">
+    <div class="wrap">
+      <h2>Kuis vibe parfum</h2>
+      <p class="lead">Tidak ada jawaban salah. Pilih yang paling terasa "kamu banget".</p>
+      <div class="quiz" id="quiz" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="katalog">
+    <div class="wrap">
+      <h2>Katalog</h2>
+      <p class="lead">Notes diambil dari daftar resmi brand dan database parfum publik. Wangi di kulit tiap orang bisa berbeda, jadi coba decant atau tester dulu sebelum beli full bottle.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter tier"></div>
+      <div class="grid" id="catalog"></div>
+    </div>
+  </section>
+
+  <section id="panduan">
+    <div class="wrap">
+      <h2>Panduan</h2>
+      <p class="lead">Rekomendasi bertema, ditulis untuk iklim dan selera Indonesia.</p>
+      <div class="guides">
+
+        <details class="guide" open>
+          <summary><h3>7 parfum yang tetap enak di cuaca panas dan lembap</h3><span>5 menit</span></summary>
+          <div class="guide-body">
+            <p>Udara Indonesia yang panas dan lembap membuat wangi manis dan berat terasa "menempel" dan bikin pusing, terutama siang hari. Untuk aktivitas harian, pilih yang segar: citrus, nuansa laut, hijau, atau musk bersih.</p>
+
+            <h4>Pilihan lokal</h4>
+            <div class="pick"><b>SAFF &amp; Co. Coco</b> — Bergamot, jeruk mandarin, dan nuansa laut di awal, lalu bunga putih yang lembut. Cocok untuk kampus atau kantor.</div>
+            <div class="pick"><b>SAFF &amp; Co. Troupe</b> — Citrus dan pir di awal, freesia dan mawar di tengah, musk di dasar. Bersih, ringan, tidak mengganggu orang di sebelahmu.</div>
+
+            <h4>Pilihan designer</h4>
+            <div class="pick"><b>Giorgio Armani Acqua di Giò</b> — Wangi "segar habis mandi" klasik dengan jeruk nipis dan nuansa laut. Aman hampir di semua situasi siang.</div>
+            <div class="pick"><b>Dior Sauvage EDT</b> — Bergamot dan lada dengan dasar ambroxan. Segar tapi tetap terasa tegas.</div>
+            <div class="pick"><b>Bleu de Chanel EDP</b> — Grapefruit di awal, kayu dan dupa yang halus di dasar. Pilihan aman untuk kerja dan rapat.</div>
+
+            <h4>Pilihan Middle Eastern dan niche</h4>
+            <div class="pick"><b>Armaf Club de Nuit Intense Man</b> — Lemon, nanas, dan blackcurrant dengan sentuhan birch berasap. Kuat, jadi cukup 2–3 semprotan saat cuaca panas.</div>
+            <div class="pick"><b>Diptyque Philosykos</b> — Daun dan buah ara yang hijau dan sejuk. Untuk yang ingin segar tapi tidak "pasaran".</div>
+
+            <h4>Tips pakai di cuaca panas</h4>
+            <ul>
+              <li>Semprot di leher dan pergelangan, juga sedikit di pakaian. Kain menahan wangi lebih lama daripada kulit yang berkeringat.</li>
+              <li>Kurangi jumlah semprotan untuk parfum manis atau amber di siang hari, simpan yang berat untuk malam.</li>
+              <li>Simpan botol di tempat gelap dan sejuk. Jangan ditinggal di mobil atau terkena sinar matahari.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="guide">
+          <summary><h3>Middle Eastern yang sering dibandingkan dengan parfum mahal</h3><span>5 menit</span></summary>
+          <div class="guide-body">
+            <p>Brand dari Uni Emirat Arab seperti Lattafa, Armaf, dan Afnan populer karena wanginya mirip parfum designer atau niche dengan harga jauh lebih rendah. Wanginya tidak identik, tapi sering jadi cara murah untuk mencoba suatu profil aroma.</p>
+
+            <div class="pick"><b>Armaf Club de Nuit Intense Man</b> ↔ <b>Creed Aventus</b><br>Keduanya dibuka dengan nanas, blackcurrant, dan citrus, lalu birch yang berasap. Club de Nuit biasanya lebih berasap dan lebih tajam di awal.</div>
+
+            <div class="pick"><b>Lattafa Khamrah</b> ↔ <b>Kilian Angels' Share</b><br>Kayu manis, kurma, dan praline di atas dasar vanila dan tonka. Hangat, manis, seperti kue rempah. Untuk malam atau ruangan ber-AC.</div>
+
+            <div class="pick"><b>Afnan 9PM</b> ↔ <b>Jean Paul Gaultier Ultra Male</b><br>Apel, kayu manis, dan lavender dengan dasar vanila. Manis, menonjol, cocok untuk nongkrong malam.</div>
+
+            <div class="pick"><b>Lattafa Asad</b> ↔ <b>Dior Sauvage Elixir</b><br>Lada hitam, tembakau, dan kopi di atas amber dan vanila. Komunitas sering membandingkan keduanya, meski daftar notes-nya berbeda.</div>
+
+            <h4>Sebelum membeli</h4>
+            <ul>
+              <li>Beli decant 2–5 ml dulu untuk mencoba di kulitmu sendiri.</li>
+              <li>Beli di official store atau toko terpercaya. Parfum populer banyak dipalsukan.</li>
+              <li>Parfum Middle Eastern biasanya kuat. Mulai dari 2 semprotan.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="guide">
+          <summary><h3>Parfum berdasarkan elemen: air, api, tanah, udara</h3><span>4 menit</span></summary>
+          <div class="guide-body">
+            <p>Cara seru memilih parfum: tentukan elemen yang paling menggambarkan dirimu, lalu cari wangi dengan karakter yang sama.</p>
+
+            <h4>Air — tenang, segar, mengalir</h4>
+            <div class="pick"><b>Giorgio Armani Acqua di Giò</b> — Nuansa laut dan citrus, seperti angin pantai.</div>
+            <div class="pick"><b>SAFF &amp; Co. Coco</b> — Citrus dan nuansa laut dengan bunga putih yang lembut.</div>
+
+            <h4>Api — hangat, berani, memikat</h4>
+            <div class="pick"><b>Lattafa Khamrah</b> — Kayu manis, kurma, dan praline. Hangat dan menggoda.</div>
+            <div class="pick"><b>SAFF &amp; Co. CHNO</b> — Kopi, almond, dan vanila dengan sentuhan lada merah muda.</div>
+
+            <h4>Tanah — membumi, tenang, misterius</h4>
+            <div class="pick"><b>Le Labo Santal 33</b> — Cendana, kapulaga, dan kulit. Kering, hangat, sangat khas.</div>
+            <div class="pick"><b>HMNS Darker Shade of Orgsm</b> — Versi gelap Orgsm dengan patchouli, karamel, dan vetiver.</div>
+
+            <h4>Udara — ringan, lembut, melayang</h4>
+            <div class="pick"><b>Maison Francis Kurkdjian Baccarat Rouge 540</b> — Saffron, melati, dan amberwood. Wangi "mahal" yang terasa melayang.</div>
+            <div class="pick"><b>SAFF &amp; Co. Troupe</b> — Freesia, mawar, dan musk. Bersih dan ringan.</div>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Temawangi</b> — rekomendasi parfum bertema.</p>
+    <p>Beberapa tautan di situs ini adalah tautan afiliasi. Jika kamu membeli lewat tautan tersebut, kami mungkin mendapat komisi tanpa biaya tambahan untukmu. Notes parfum diambil dari daftar resmi brand dan database parfum publik; perbandingan antar-parfum adalah kesan umum komunitas, bukan klaim bahwa wanginya identik.</p>
+  </div>
+</footer>
+
+<script>
+/* ===== Ganti dengan link afiliasi kamu (Shopee/Tokopedia Affiliate). Kosong = link pencarian Shopee biasa. ===== */
+const AFFILIATE_LINKS = {
+  // "hmns-orgsm": "https://s.shopee.co.id/xxxxxx",
+};
+
+const TIERS = {
+  lokal:{label:"Lokal Indonesia", cls:"tier-lokal"},
+  designer:{label:"Designer", cls:"tier-designer"},
+  me:{label:"Middle Eastern", cls:"tier-me"},
+  niche:{label:"Niche", cls:"tier-niche"}
+};
+
+/* mood: segar | manis | gelap | bunga   time: siang | malam | santai | spesial   element: air | api | tanah | udara */
+const PERFUMES = [
+  {id:"hmns-orgsm", brand:"HMNS", name:"Orgsm", tier:"lokal",
+   top:"apel merah", heart:"mawar, peony, melati", base:"vanila, amber",
+   vibe:"Bunga yang manis dan hangat. Romantis tanpa berlebihan.",
+   mood:["manis","bunga"], time:["spesial","malam"], el:["udara","api"]},
+  {id:"hmns-darker-shade-of-orgsm", brand:"HMNS", name:"Darker Shade of Orgsm", tier:"lokal",
+   top:"orange blossom, apel, lada", heart:"cypriol, karamel, patchouli", base:"vanila, cedar, amber, vetiver",
+   vibe:"Versi Orgsm yang lebih gelap dan berasap.",
+   mood:["gelap","manis"], time:["malam"], el:["tanah","api"]},
+  {id:"saff-chno", brand:"SAFF & Co.", name:"CHNO", tier:"lokal",
+   top:"orange blossom, pir, lada merah muda", heart:"almond pahit, kopi, melati, licorice", base:"kayu cashmere, cedar, patchouli, vanila",
+   vibe:"Kopi dan almond yang manis. Hangat dan percaya diri.",
+   mood:["manis","gelap"], time:["malam","spesial"], el:["api"]},
+  {id:"saff-coco", brand:"SAFF & Co.", name:"Coco", tier:"lokal",
+   top:"bergamot, jeruk mandarin, jeruk, orange blossom", heart:"melati, nuansa laut, mimosa, mawar, ylang-ylang", base:"opoponax, patchouli, tonka, vanila, vetiver, white musk",
+   vibe:"Citrus dan angin laut, ditutup bunga putih yang lembut.",
+   mood:["segar","bunga"], time:["siang","santai"], el:["air"]},
+  {id:"saff-troupe", brand:"SAFF & Co.", name:"Troupe", tier:"lokal",
+   top:"citrus, pir", heart:"freesia, orange blossom, mawar", base:"amber, musk, patchouli",
+   vibe:"Bersih dan ringan, aman dipakai seharian.",
+   mood:["segar","bunga"], time:["siang","santai"], el:["udara","air"]},
+  {id:"saff-cascavel", brand:"SAFF & Co.", name:"Cascavel", tier:"lokal",
+   top:"saffron, orange blossom", heart:"violet, lily of the valley, melati", base:"ambergris, oakmoss",
+   vibe:"Saffron yang hangat bertemu bunga yang bedak-lembut.",
+   mood:["bunga","gelap"], time:["spesial"], el:["udara","tanah"]},
+
+  {id:"lattafa-khamrah", brand:"Lattafa", name:"Khamrah", tier:"me",
+   top:"kayu manis, pala, bergamot", heart:"kurma, praline, tuberose", base:"vanila, tonka, amberwood, mur, benzoin",
+   vibe:"Manis rempah seperti kue kurma hangat.",
+   mood:["manis"], time:["malam","spesial"], el:["api"]},
+  {id:"lattafa-asad", brand:"Lattafa", name:"Asad", tier:"me",
+   top:"lada hitam, nanas, tembakau", heart:"kopi, iris, patchouli", base:"amber, vanila, kayu kering, benzoin, labdanum",
+   vibe:"Tegas, berasap, dan maskulin.",
+   mood:["gelap"], time:["malam"], el:["api","tanah"]},
+  {id:"lattafa-asad-bourbon", brand:"Lattafa", name:"Asad Bourbon", tier:"me",
+   top:"lada merah muda, lavender, plum mirabelle", heart:"kakao, davana, pala", base:"vetiver, vanila bourbon, amber",
+   vibe:"Cokelat dan buah plum yang hangat, lebih santai dari Asad.",
+   mood:["manis","gelap"], time:["santai","malam"], el:["api","tanah"]},
+  {id:"lattafa-yara", brand:"Lattafa", name:"Yara", tier:"me",
+   top:"heliotrope, anggrek, jeruk tangerine", heart:"gourmand, buah tropis", base:"vanila, musk, cendana",
+   vibe:"Lembut, manis, dan creamy seperti awan susu.",
+   mood:["manis","bunga"], time:["santai","siang"], el:["udara"]},
+  {id:"afnan-9pm", brand:"Afnan", name:"9PM", tier:"me",
+   top:"apel, kayu manis, lavender, bergamot", heart:"orange blossom, lily of the valley", base:"vanila, tonka, amber, patchouli",
+   vibe:"Manis dan menonjol, dibuat untuk malam hari.",
+   mood:["manis"], time:["malam"], el:["api"]},
+  {id:"armaf-cdnim", brand:"Armaf", name:"Club de Nuit Intense Man", tier:"me",
+   top:"lemon, nanas, blackcurrant, bergamot, apel", heart:"birch, melati, mawar", base:"musk, ambergris, patchouli, vanila",
+   vibe:"Citrus buah dengan asap birch. Kuat dan berkelas.",
+   mood:["segar","gelap"], time:["spesial","siang"], el:["air","tanah"]},
+
+  {id:"dior-sauvage-edt", brand:"Dior", name:"Sauvage EDT", tier:"designer",
+   top:"bergamot, lada", heart:"lada Sichuan, lavender, geranium", base:"ambroxan, cedar",
+   vibe:"Segar dan tegas, mudah disukai banyak orang.",
+   mood:["segar"], time:["siang","santai"], el:["air","udara"]},
+  {id:"chanel-bleu-edp", brand:"Chanel", name:"Bleu de Chanel EDP", tier:"designer",
+   top:"grapefruit, lemon, mint, lada merah muda", heart:"jahe, melati, pala", base:"dupa, cendana, cedar, vetiver",
+   vibe:"Rapi dan profesional, segar di awal, berkayu di akhir.",
+   mood:["segar"], time:["siang","spesial"], el:["air","tanah"]},
+  {id:"armani-adg", brand:"Giorgio Armani", name:"Acqua di Giò", tier:"designer",
+   top:"jeruk nipis, lemon, bergamot, neroli", heart:"nuansa laut, melati, rosemary", base:"white musk, cedar, patchouli",
+   vibe:"Klasik \"segar habis mandi\" dengan angin laut.",
+   mood:["segar"], time:["siang","santai"], el:["air"]},
+  {id:"ysl-libre-edp", brand:"YSL", name:"Libre EDP", tier:"designer",
+   top:"lavender, jeruk mandarin, blackcurrant", heart:"lavender, orange blossom, melati", base:"vanila, musk, cedar, ambergris",
+   vibe:"Lavender dan bunga jeruk yang elegan dan berani.",
+   mood:["bunga","manis"], time:["spesial","malam"], el:["udara","api"]},
+  {id:"lancome-lveb", brand:"Lancôme", name:"La Vie Est Belle", tier:"designer",
+   top:"blackcurrant, pir", heart:"iris, melati, orange blossom", base:"praline, vanila, patchouli, tonka",
+   vibe:"Manis bedak yang ikonik dan feminin.",
+   mood:["manis","bunga"], time:["spesial"], el:["api","udara"]},
+  {id:"jpg-ultra-male", brand:"Jean Paul Gaultier", name:"Ultra Male", tier:"designer",
+   top:"pir, lavender, mint, bergamot, lemon", heart:"kayu manis, clary sage, jintan", base:"vanila hitam, amber, patchouli, cedar",
+   vibe:"Pir manis dan vanila. Pede untuk pesta.",
+   mood:["manis"], time:["malam"], el:["api"]},
+
+  {id:"creed-aventus", brand:"Creed", name:"Aventus", tier:"niche",
+   top:"nanas, bergamot, blackcurrant, apel", heart:"birch, patchouli, melati, mawar", base:"musk, oakmoss, ambergris, vanila",
+   vibe:"Buah segar dengan asap birch. Ikon wangi \"sukses\".",
+   mood:["segar","gelap"], time:["spesial"], el:["air","tanah"]},
+  {id:"mfk-br540", brand:"Maison Francis Kurkdjian", name:"Baccarat Rouge 540", tier:"niche",
+   top:"saffron, melati", heart:"amberwood, ambergris", base:"resin fir, cedar",
+   vibe:"Manis-mineral yang terasa melayang dan \"mahal\".",
+   mood:["bunga","manis"], time:["spesial","malam"], el:["udara","api"]},
+  {id:"lelabo-santal33", brand:"Le Labo", name:"Santal 33", tier:"niche",
+   top:"kapulaga, iris, violet", heart:"ambrox, cendana Australia, papirus", base:"cedar, kulit",
+   vibe:"Cendana kering dan kulit. Santai tapi berkarakter.",
+   mood:["gelap"], time:["santai","siang"], el:["tanah"]},
+  {id:"byredo-gypsy-water", brand:"Byredo", name:"Gypsy Water", tier:"niche",
+   top:"bergamot, lemon, lada, juniper", heart:"dupa, daun pinus, orris", base:"amber, vanila, cendana",
+   vibe:"Hutan pinus dan dupa yang tenang.",
+   mood:["segar","gelap"], time:["santai"], el:["tanah","udara"]},
+  {id:"kilian-angels-share", brand:"Kilian", name:"Angels' Share", tier:"niche",
+   top:"cognac", heart:"kayu manis, tonka, oak", base:"praline, vanila, cendana",
+   vibe:"Cognac dan kue kayu manis. Mewah untuk malam.",
+   mood:["manis"], time:["malam","spesial"], el:["api"]},
+  {id:"diptyque-philosykos", brand:"Diptyque", name:"Philosykos", tier:"niche",
+   top:"daun ara", heart:"buah ara, nuansa hijau", base:"cedar, kayu",
+   vibe:"Kebun ara yang hijau dan sejuk.",
+   mood:["segar"], time:["siang","santai"], el:["tanah","air"]}
+];
+
+const MOOD_LABEL = {segar:"segar", manis:"manis & hangat", gelap:"gelap & misterius", bunga:"bunga & lembut"};
+const TIME_LABEL = {siang:"siang hari", malam:"malam hari", santai:"hari santai", spesial:"acara spesial"};
+const EL_LABEL = {air:"elemen air", api:"elemen api", tanah:"elemen tanah", udara:"elemen udara"};
+
+function linkFor(p){
+  if (AFFILIATE_LINKS[p.id]) return AFFILIATE_LINKS[p.id];
+  return "https://shopee.co.id/search?keyword=" + encodeURIComponent(p.brand + " " + p.name);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function cardHTML(p, why){
+  const t = TIERS[p.tier];
+  return `<article class="card">
+    <div class="brand">${esc(p.brand)}</div>
+    <h4>${esc(p.name)}</h4>
+    <div class="meta"><span class="tag ${t.cls}">${t.label}</span>${p.mood.map(m=>`<span class="tag">${MOOD_LABEL[m]}</span>`).join("")}</div>
+    <p class="vibe">${esc(p.vibe)}</p>
+    ${why ? `<p class="why">${why}</p>` : ""}
+    <div class="notes">
+      <div><b>Awal:</b> ${esc(p.top)}</div>
+      <div><b>Tengah:</b> ${esc(p.heart)}</div>
+      <div><b>Dasar:</b> ${esc(p.base)}</div>
+    </div>
+    <a class="btn" href="${linkFor(p)}" target="_blank" rel="sponsored noopener">Cek harga</a>
+  </article>`;
+}
+
+/* ===== Catalogue ===== */
+let activeTier = "semua";
+function renderFilters(){
+  const opts = [["semua","Semua"]].concat(Object.entries(TIERS).map(([k,v])=>[k,v.label]));
+  document.getElementById("filters").innerHTML = opts.map(([k,l]) =>
+    `<button class="chip" data-tier="${k}" aria-pressed="${k===activeTier}">${l}</button>`).join("");
+}
+function renderCatalog(){
+  const list = PERFUMES.filter(p => activeTier==="semua" || p.tier===activeTier);
+  document.getElementById("catalog").innerHTML = list.map(p=>cardHTML(p)).join("");
+}
+document.getElementById("filters").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  activeTier = b.dataset.tier; renderFilters(); renderCatalog();
+});
+
+/* ===== Quiz ===== */
+const QUESTIONS = [
+  {key:"mood", title:"Suasana seperti apa yang ingin kamu bawa?", opts:[
+    ["segar","Segar & ringan","Citrus, laut, habis mandi"],
+    ["manis","Manis & hangat","Vanila, rempah, gourmand"],
+    ["gelap","Gelap & misterius","Kayu, asap, kopi, tembakau"],
+    ["bunga","Bunga & lembut","Bunga putih, bedak, musk"]]},
+  {key:"time", title:"Paling sering kamu pakai kapan?", opts:[
+    ["siang","Siang hari","Kampus, kantor, aktivitas"],
+    ["malam","Malam hari","Nongkrong, kencan"],
+    ["santai","Hari santai","Akhir pekan, jalan-jalan"],
+    ["spesial","Acara spesial","Kondangan, pesta, rapat penting"]]},
+  {key:"el", title:"Elemen mana yang paling menggambarkan dirimu?", opts:[
+    ["air","Air","Tenang, mengalir, mudah beradaptasi"],
+    ["api","Api","Hangat, berani, penuh semangat"],
+    ["tanah","Tanah","Membumi, stabil, sedikit misterius"],
+    ["udara","Udara","Ringan, bebas, penuh ide"]]},
+  {key:"tier", title:"Mau lihat pilihan dari mana?", opts:[
+    ["semua","Semua tier","Tunjukkan yang paling cocok"],
+    ["lokal","Lokal Indonesia","Dukung brand lokal"],
+    ["me","Middle Eastern","Kuat dan ramah kantong"],
+    ["designer","Designer atau niche","Brand internasional"]]}
+];
+let step = 0, answers = {};
+const quizEl = document.getElementById("quiz");
+
+function renderQuestion(){
+  const q = QUESTIONS[step];
+  quizEl.innerHTML = `
+    <div class="progress"><i style="width:${(step/QUESTIONS.length)*100}%"></i></div>
+    <p class="q-title">${q.title}</p>
+    <div class="opts">${q.opts.map(([v,b,s])=>`<button class="opt" data-v="${v}"><b>${b}</b><small>${s}</small></button>`).join("")}</div>
+    <div class="quiz-foot"><span>Pertanyaan ${step+1} dari ${QUESTIONS.length}</span>
+      ${step>0?'<button class="linkbtn" data-back>Kembali</button>':""}</div>`;
+}
+function score(p){
+  let s = 0;
+  if (p.mood.includes(answers.mood)) s += 3;
+  if (p.time.includes(answers.time)) s += 2;
+  if (p.el.includes(answers.el)) s += 2;
+  return s;
+}
+function reasons(p){
+  const r = [];
+  if (p.mood.includes(answers.mood)) r.push(MOOD_LABEL[answers.mood]);
+  if (p.time.includes(answers.time)) r.push("cocok untuk " + TIME_LABEL[answers.time]);
+  if (p.el.includes(answers.el)) r.push(EL_LABEL[answers.el]);
+  return r.length ? "Cocok karena: " + r.join(", ") + "." : "";
+}
+function renderResults(){
+  let pool = PERFUMES;
+  if (answers.tier === "lokal") pool = pool.filter(p=>p.tier==="lokal");
+  else if (answers.tier === "me") pool = pool.filter(p=>p.tier==="me");
+  else if (answers.tier === "designer") pool = pool.filter(p=>p.tier==="designer"||p.tier==="niche");
+  const ranked = pool.map(p=>({p, s:score(p)})).sort((a,b)=>b.s-a.s);
+  let picks = ranked.slice(0,3);
+  if (answers.tier === "semua") {           // try to show variety across tiers
+    const seen = new Set(), varied = [];
+    for (const r of ranked) { if (!seen.has(r.p.tier) && r.s >= ranked[0].s - 2) { varied.push(r); seen.add(r.p.tier); } if (varied.length===3) break; }
+    if (varied.length===3) picks = varied;
+  }
+  quizEl.innerHTML = `
+    <div class="results">
+      <div class="progress"><i style="width:100%"></i></div>
+      <h3>Vibe-mu: ${MOOD_LABEL[answers.mood]}, ${EL_LABEL[answers.el]}</h3>
+      <p class="lead" style="margin:0">Ini tiga parfum yang paling cocok untuk ${TIME_LABEL[answers.time]}.</p>
+      <div class="grid">${picks.map(r=>cardHTML(r.p, reasons(r.p))).join("")}</div>
+      <div class="quiz-foot"><button class="btn ghost" data-restart>Ulangi kuis</button><a href="#katalog">Lihat semua katalog</a></div>
+    </div>`;
+}
+quizEl.addEventListener("click", e=>{
+  if (e.target.closest("[data-restart]")) { step=0; answers={}; renderQuestion(); return; }
+  if (e.target.closest("[data-back]")) { step--; renderQuestion(); return; }
+  const o = e.target.closest(".opt"); if(!o) return;
+  answers[QUESTIONS[step].key] = o.dataset.v;
+  step++;
+  if (step < QUESTIONS.length) renderQuestion(); else renderResults();
+});
+
+renderFilters(); renderCatalog(); renderQuestion();
+</script>
+</body>
+</html>
